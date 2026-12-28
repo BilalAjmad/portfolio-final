@@ -4,10 +4,10 @@ Static portfolio site for Bilal Khan. Live: https://portfolio-final-nine-eta.ver
 
 ## Status
 
-**Progress: 50% complete** (1 of 2 corrections done)
+**Progress: 100% complete** (2 of 2 corrections done)
 
-- [x] All 30 GitHub projects listed (including 3 private); private cards have no "Learn More" and state "Private" in the caption
-- [ ] Second correction pending from owner
+- [x] GitHub projects listed with private ones marked "Private" in the caption and no "Learn More"
+- [x] Removed the 9 specified repositories (21 cards remain)
 
 ## Files
 
