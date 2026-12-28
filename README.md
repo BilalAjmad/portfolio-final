@@ -4,10 +4,12 @@ Static portfolio site for Bilal Khan. Live: https://portfolio-final-nine-eta.ver
 
 ## Status
 
-**Progress: 100% complete** (2 of 2 corrections done)
+**Progress: 100% complete** (19 of 19 project cards current)
 
-- [x] GitHub projects listed with private ones marked "Private" in the caption and no "Learn More"
-- [x] Removed the 9 specified repositories (21 cards remain)
+- [x] GitHub projects listed; complete projects first, incomplete last, "See More" toggle
+- [x] Removed the 9 specified repositories
+- [x] Removed private Memora / memora-ai-apk cards
+- [x] AI App card has Learn More (Sideline Clip AI)
 
 ## Files
 
