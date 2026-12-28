@@ -4,14 +4,10 @@ Static portfolio site for Bilal Khan. Live: https://portfolio-final-nine-eta.ver
 
 ## Status
 
-**Progress: 100% complete** (6 of 6 tasks done)
+**Progress: 50% complete** (1 of 2 corrections done)
 
-- [x] Intent card marked 100% complete
-- [x] Sideline Clip AI card added (links to APKPure listing)
-- [x] Complete projects ordered before incomplete ones
-- [x] "See More" / "See Less" toggle reveals the remaining cards
-- [x] Content-hash cache manifest and service worker regenerated
-- [x] Vercel production deploy live and verified
+- [x] All 30 GitHub projects listed (including 3 private); private cards have no "Learn More" and state "Private" in the caption
+- [ ] Second correction pending from owner
 
 ## Files
 
