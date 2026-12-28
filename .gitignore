@@ -1,0 +1,4 @@
+.vercel
+*.bak
+*.log
+*-log.txt

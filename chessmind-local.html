@@ -1,0 +1,423 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>ChessMind Local — Offline Chess With a Real Engine · Bilal Khan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#000 !important;color:#fff}
+html{scroll-behavior:smooth}
+body{
+  background:#000;color:#fff;
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;position:relative;text-rendering:optimizeLegibility;
+}
+:root{
+  --bg:#000;--text:#fff;--muted:#9a9a9a;--muted2:#c4c2c3;
+  --border:rgba(255,255,255,.16);--border-soft:rgba(255,255,255,.12);
+  --dotfont:"BubbledotICG-FinePos","Space Grotesk",monospace;
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+::selection{background:rgba(255,255,255,.2)}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+.grain{position:fixed;inset:-50%;z-index:100;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.page{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+
+.header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;
+  padding:20px clamp(16px,4vw,44px) 10px;position:relative;z-index:50;max-width:1180px;margin:0 auto;width:100%}
+.back-link{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#c4c2c3;letter-spacing:-.01em;
+  transition:color .2s,transform .2s}
+.back-link:hover{color:#fff;transform:translateX(-2px)}
+.back-link svg{width:16px;height:16px}
+.header-link{font-size:13px;color:var(--muted2);border:1px solid var(--border-soft);border-radius:999px;padding:9px 16px;
+  transition:border-color .25s,color .25s}
+.header-link:hover{border-color:rgba(235,235,235,.8);color:#fff}
+
+.hero{display:flex;align-items:center;justify-content:center;padding:clamp(48px,8vh,96px) clamp(16px,4vw,44px);position:relative;z-index:1}
+.hero-inner{max-width:820px;text-align:center}
+.tag-row{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-bottom:22px;padding:9px 18px;border-radius:999px;
+  background:rgba(255,255,255,.06);border:1px solid var(--border-soft);color:var(--muted2);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+h1.name{font-family:var(--dotfont);font-weight:400;font-size:clamp(38px,7vw,72px);line-height:1.1;letter-spacing:-.03em}
+.sub-serif{font-family:"Instrument Serif","Times New Roman",serif;font-style:italic;color:#9a9a9a;font-size:clamp(20px,3vw,30px);letter-spacing:-.03em;margin-top:14px}
+.lede{font-size:16.5px;color:var(--muted);line-height:1.65;letter-spacing:-.015em;max-width:620px;margin:22px auto 0}
+
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 24px;border-radius:999px;
+  font-size:14px;font-weight:500;letter-spacing:-.02em;white-space:nowrap;
+  transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,filter .35s,border-color .35s}
+.btn-solid{background:linear-gradient(180deg,#fff 0%,#e7e7e7 48%,#cfcfcf 100%);color:#111;border:1px solid #fff;
+  box-shadow:0 0 0 1px rgba(255,255,255,.15),0 0 22px rgba(255,255,255,.32),0 0 44px rgba(255,255,255,.12)}
+.btn-solid:hover{transform:translateY(-2px) scale(1.02);filter:brightness(1.05)}
+.btn-ghost{color:#fff;border:1px solid rgba(198,198,198,.55);
+  background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(0,0,0,.5) 46%,rgba(150,170,200,.1))}
+.btn-ghost:hover{border-color:rgba(220,230,255,.8);box-shadow:0 0 24px rgba(170,200,255,.28)}
+.cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:30px}
+
+.section{position:relative;z-index:1;padding:clamp(48px,7vh,84px) clamp(16px,4vw,44px);border-top:1px solid rgba(255,255,255,.06)}
+.section-inner{max-width:1060px;margin:0 auto}
+.section-head{max-width:760px;margin:0 auto clamp(28px,5vh,48px);text-align:center}
+.kicker{font-family:var(--dotfont);color:#8e8e8e;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;display:block;margin-bottom:14px}
+.section-title{font-family:var(--dotfont);font-weight:400;font-size:clamp(24px,3.4vw,38px);letter-spacing:-.03em;line-height:1.18}
+.section-title .hl-serif{color:#9a9a9a}
+
+.stats-row{display:flex;justify-content:center;gap:clamp(20px,5vw,56px);flex-wrap:wrap;margin-top:34px}
+.stat-block{text-align:center;min-width:110px}
+.stat-block b{font-family:var(--dotfont);font-size:clamp(30px,4.6vw,46px);color:#fff;display:block;line-height:1}
+.stat-block span{color:var(--muted2);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;display:block;margin-top:8px}
+
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:920px;margin:0 auto}
+.feature{border:1px solid var(--border-soft);background:rgba(12,12,12,.55);border-radius:16px;padding:22px}
+.feature h3{font-family:var(--dotfont);font-size:15.5px;color:#fff;margin-bottom:8px;letter-spacing:-.01em}
+.feature p{color:var(--muted);font-size:14px;line-height:1.62}
+.feature code{color:#9fa6ff;font-size:13px;background:rgba(0,0,0,.4);padding:2px 7px;border-radius:5px}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1060px;margin:0 auto}
+.step{border:1px solid var(--border-soft);border-radius:16px;background:rgba(12,12,12,.55);padding:20px}
+.step-num{font-family:var(--dotfont);font-size:26px;color:#5f5f5f;display:block;margin-bottom:10px}
+.step h3{font-size:14.5px;font-weight:600;margin-bottom:7px;letter-spacing:-.01em}
+.step p{color:var(--muted);font-size:13px;line-height:1.55}
+.step code{color:#9fa6ff;font-size:12.5px;background:rgba(0,0,0,.4);padding:1px 6px;border-radius:5px}
+
+.arch{display:grid;gap:0;max-width:920px;margin:0 auto}
+.layer{border:1px solid var(--border-soft);background:rgba(12,12,12,.6);border-radius:16px;padding:18px 22px;text-align:center}
+.layer-tag{font-family:var(--dotfont);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8e8e8e}
+.layer-title{font-size:19px;font-weight:600;margin:8px 0 6px;letter-spacing:-.01em}
+.layer-sub{color:var(--muted);font-size:13px;line-height:1.6;max-width:740px;margin:0 auto}
+.layer-sub code{color:#9fa6ff;font-size:12px;background:rgba(0,0,0,.4);padding:1px 7px;border-radius:5px}
+.pill-inline{font-size:10.5px;color:var(--muted2);border:1px solid var(--border-soft);border-radius:999px;padding:2px 10px;margin-left:8px;letter-spacing:.05em;vertical-align:2px}
+.arrow{text-align:center;color:#8e8e8e;font-size:11.5px;padding:11px 8px;letter-spacing:.03em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.6}
+.arch-h3{max-width:920px;margin:36px auto 14px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted2);font-family:var(--dotfont);font-weight:400}
+.trace{max-width:920px;margin:0 auto;display:grid;gap:10px;list-style:none;counter-reset:step;padding:0}
+.trace li{position:relative;border:1px solid var(--border-soft);border-radius:14px;background:rgba(12,12,12,.55);padding:12px 16px 12px 48px;color:var(--muted);font-size:13.5px;line-height:1.6;counter-increment:step}
+.trace li::before{content:counter(step);position:absolute;left:16px;top:11px;font-family:var(--dotfont);color:#5f5f5f;font-size:15px}
+.trace code,.lim code{color:#9fa6ff;font-size:12.5px;background:rgba(0,0,0,.4);padding:1px 6px;border-radius:5px}
+.safety{max-width:920px;margin:0 auto;color:var(--muted);font-size:13.5px;line-height:1.95;list-style:none;padding:0}
+.safety li{padding-left:24px;position:relative}
+.safety li::before{content:"+";position:absolute;left:2px;color:#7ee2a8;font-weight:700}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;max-width:920px;margin:0 auto}
+.chips-block{max-width:920px;margin:0 auto 16px}
+.chips-label{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);margin:0 auto 10px;max-width:920px}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--border-soft);background:rgba(12,12,12,.55);color:var(--muted2);font-size:12.5px}
+
+.reqs{max-width:760px;margin:0 auto 26px;color:var(--muted);font-size:14.5px;line-height:1.9;text-align:center;list-style:none}
+.reqs li{display:inline-block;border:1px solid var(--border-soft);border-radius:999px;padding:6px 14px;margin:4px;font-size:13px;color:var(--muted2)}
+.cmd-block{max-width:760px;margin:0 auto;background:#0d0d0f;border:1px solid var(--border-soft);border-radius:14px;
+  padding:18px 20px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#c9f0c9;overflow-x:auto;line-height:1.7;white-space:pre}
+.cmd-note{max-width:760px;margin:12px auto 0;color:var(--muted);font-size:12.5px;text-align:center;line-height:1.7}
+.cmd-note code{color:#9fa6ff;font-size:12px;background:rgba(0,0,0,.4);padding:1px 6px;border-radius:5px}
+
+.table-wrap{max-width:920px;margin:0 auto;overflow-x:auto}
+table.lim{width:100%;border-collapse:collapse;font-size:14px}
+table.lim th,table.lim td{border:1px solid var(--border-soft);padding:11px 14px;text-align:left}
+table.lim th{background:rgba(255,255,255,.05);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2)}
+table.lim td:last-child{color:var(--muted2)}
+
+.faqs{max-width:720px;margin:0 auto;display:grid;gap:10px}
+.faq{border:1px solid var(--border-soft);border-radius:14px;background:rgba(12,12,12,.55);overflow:hidden}
+.faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;color:#fff;
+  font-family:inherit;font-size:14.5px;padding:16px 18px;text-align:left;cursor:pointer}
+.faq-q .chev{transition:transform .3s;color:#9a9a9a;flex:none;font-size:18px;line-height:1}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .35s cubic-bezier(.22,1,.36,1)}
+.faq.open .faq-a{max-height:340px}
+.faq.open .chev{transform:rotate(45deg)}
+.faq-a p{padding:0 18px 16px;color:var(--muted);font-size:13.5px;line-height:1.65;margin:0}
+.faq-a code{color:#9fa6ff;font-size:12.5px}
+
+.foot{background:#000;text-align:center;color:#666;font-size:12px;padding:26px 16px 34px;border-top:1px solid rgba(255,255,255,.06)}
+
+@media (max-width:900px){
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .grid-2{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .steps{grid-template-columns:1fr}
+  .header-link{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  html{scroll-behavior:auto}
+}
+
+
+
+@media (max-width:768px) and (orientation:portrait){
+  html,body{width:100%!important;height:100%!important;transform:none!important;position:static!important;left:auto!important;top:auto!important;overflow:hidden!important}
+  #rotate-gate{display:flex!important}
+}
+#rotate-gate{display:none;position:fixed;inset:0;z-index:2147483000;background:#000;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px}
+#rotate-gate svg{width:84px;height:84px;animation:rot 2.2s ease-in-out infinite}
+#rotate-gate h2{font-family:var(--dotfont,"Space Grotesk",monospace);font-size:clamp(22px,6vw,30px);color:#fff;margin-top:26px;letter-spacing:-.02em}
+#rotate-gate p{color:#9a9a9a;font-size:13.5px;line-height:1.6;max-width:280px;margin-top:10px}
+@keyframes rot{0%,100%{transform:rotate(0)}50%{transform:rotate(-90deg)}}
+
+
+/* instant content: no entrance fades, fastest scroll */
+.appear,html.anim-on .appear{animation:none!important;animation-name:none!important;opacity:1!important;transform:none!important;visibility:visible!important}
+html{scroll-behavior:auto!important}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="page">
+
+<header class="header">
+  <a class="back-link" href="index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+    Back to portfolio
+  </a>
+  <a class="header-link" href="https://github.com/BilalAjmad/chessmind-local" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <span class="tag-row">Next.js · React 19 · TypeScript · MIT · 100% Offline</span>
+    <h1 class="name">ChessMind Local</h1>
+    <p class="sub-serif">A real chess engine. Zero servers.</p>
+    <p class="lede">A complete offline chess game with a built-in AI engine written from scratch — not a Stockfish wrapper. Four difficulty levels (~800–2500 Elo), pass &amp; play, move classification, adaptive learning that remembers your style, PGN export. One codebase: web, Windows, macOS, Linux, Android, iOS.</p>
+    <div class="cta">
+      <a class="btn btn-solid" href="https://github.com/BilalAjmad/chessmind-local" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+      <a class="btn btn-ghost" href="https://bilalajmad.github.io/chessmind-local" target="_blank" rel="noopener noreferrer">Play in Browser</a>
+    </div>
+    <div class="stats-row">
+      <div class="stat-block"><b>~2600</b><span>Lines of engine</span></div>
+      <div class="stat-block"><b>4</b><span>Difficulty levels</span></div>
+      <div class="stat-block"><b>0</b><span>Network calls</span></div>
+      <div class="stat-block"><b>MIT</b><span>License</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="what">
+  <div class="section-inner">
+    <div class="section-head">
+      <span class="kicker">What Is This</span>
+      <h2 class="section-title">Chess, <span class="hl-serif">without the cloud.</span></h2>
+    </div>
+    <div class="grid-2">
+      <div class="feature">
+        <h3>The Problem</h3>
+        <p>Online chess apps want accounts, ratings you never asked for, telemetry in every move — and they break the moment your connection does. A real engine you control yourself? Rarely offered without installing gigabytes.</p>
+      </div>
+      <div class="feature">
+        <h3>The Answer</h3>
+        <p>ChessMind Local — a complete chess experience in ~2600 lines of pure TypeScript: alpha-beta search, PeSTO evaluation, opening book, adaptive learning. Ships as a static web app, a PWA, desktop installers (Electron) and an Android APK (Capacitor). Pull the ethernet cable — everything keeps working.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="section-inner">
+    <div class="section-head">
+      <span class="kicker">How It Works</span>
+      <h2 class="section-title">Click &rarr; think &rarr; <span class="hl-serif">mate.</span></h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="step-num">01</span>
+        <h3>You move</h3>
+        <p>Board detects legal targets; <code>use-chess-game.ts</code> (the ~1300-line game orchestrator) validates the move, updates position, plays WebAudio sound and classifies the move (Book / Best / Mistake / Blunder…).</p>
+      </div>
+      <div class="step">
+        <span class="step-num">02</span>
+        <h3>Worker wakes up</h3>
+        <p>On AI turns, <code>worker.postMessage({type:"search", fen, level})</code> hits the Web Worker — iterative deepening around depth 2–14 depending on level. The UI thread never blocks; 60fps while the engine thinks.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">03</span>
+        <h3>Engine decides</h3>
+        <p>Book check first (~200+ main lines), else alpha-beta + quiescence + transposition table (1M entries, Zobrist hashing), killer moves &amp; history heuristic. PeSTO-style tapered eval: pawn structure, passed pawns, king safety, bishop pair, open files, mobility.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">04</span>
+        <h3>Learning kicks in</h3>
+        <p>Adaptive learning builds an EWMA player model — aggression, blunder rate, opening preferences — and a memory book. Lines that beat you get avoided; solid play gets quietly squeezed. Insights appear live: &ldquo;You&rsquo;ve captured 5 times in 10 moves — I&rsquo;m keeping the position closed.&rdquo;</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="architecture">
+  <div class="section-inner">
+    <div class="section-head">
+      <span class="kicker">Architecture</span>
+      <h2 class="section-title">Three tiers. <span class="hl-serif">Zero backend.</span></h2>
+    </div>
+
+    <div class="arch" aria-label="ChessMind architecture layers">
+      <div class="layer">
+        <span class="layer-tag">Layer 3 · Delivery</span>
+        <div class="layer-title">One static build, every platform<span class="pill-inline">Web · PWA · Electron · Capacitor</span></div>
+        <div class="layer-sub">Next.js 16 (React 19, strict TS) static export &rarr; <code>out/</code>. Same files served as a PWA (<code>manifest.json</code> + <code>sw.js</code>, offline), wrapped by Electron for Windows/macOS/Linux installers, and by Capacitor for the Android APK. Desktop &amp; mobile apps bundle the exact same static files — no hidden server, no extra permissions.</div>
+      </div>
+
+      <div class="arrow">&darr;&nbsp; user interaction (clicks, drag, keyboard)<br>&uarr;&nbsp; rendered board · eval bar · graph · move list</div>
+
+      <div class="layer">
+        <span class="layer-tag">Layer 2 · Orchestration</span>
+        <div class="layer-title">use-chess-game<span class="pill-inline">~1300 lines · hooks/use-chess-game.ts</span></div>
+        <div class="layer-sub">The game brain: FEN state, legal-move validation, clocks (3+2, 5&rsquo;, 10&rsquo;, 15+10 + unlimited) with auto board-flip for pass-and-play, move classification &amp; accuracy scores, eval bar + full-game eval graph, opening-name detection, local Elo (vs AI), streaks and 50-game archive with PGN copy/download.</div>
+      </div>
+
+      <div class="arrow">&darr;&nbsp; postMessage({type:"search", fen, level…}) — Web Worker, off the main thread<br>&uarr;&nbsp; postMessage({bestMove, score, depth, nodes, pv})</div>
+
+      <div class="layer">
+        <span class="layer-tag">Layer 1 · The Engine</span>
+        <div class="layer-title">Custom TypeScript engine<span class="pill-inline">~2600 lines · src/lib/chess</span></div>
+        <div class="layer-sub"><code>board.ts</code> 0x88 board, move gen, FEN, make/undo &rarr; <code>search.ts</code> alpha-beta + quiescence + TT + killers &rarr; <code>eval.ts</code> tapered PeSTO eval &rarr; <code>book.ts</code> weighted opening book &rarr; <code>learning.ts</code> EWMA player model + memory book &rarr; <code>engine.ts</code> facade (levels = book depth, search depth, temperature) &rarr; <code>worker-entry.ts</code> worker protocol.</div>
+      </div>
+    </div>
+
+    <h3 class="arch-h3">Difficulty is real, not handicaps</h3>
+    <div class="table-wrap">
+      <table class="lim">
+        <thead><tr><th>Level</th><th>Est. Elo</th><th>Depth</th><th>Time/move</th><th>Temperature</th><th>Book</th></tr></thead>
+        <tbody>
+          <tr><td>Easy</td><td>~800</td><td>2</td><td>0.3s</td><td>140 — probabilistic (softmax over root moves, human-like mistakes)</td><td>2 plies</td></tr>
+          <tr><td>Medium</td><td>~1400</td><td>3</td><td>0.7s</td><td>30</td><td>6 plies</td></tr>
+          <tr><td>Ultra Hard</td><td>~2000</td><td>8</td><td>0.85s</td><td>0 — objectively strongest move found</td><td>12 plies</td></tr>
+          <tr><td>Master</td><td>~2500</td><td>14</td><td>1.3s</td><td>0</td><td>16 plies</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="arch-h3">Privacy by architecture</h3>
+    <ul class="safety">
+      <li>Zero <code>fetch</code> / <code>XMLHttpRequest</code> / WebSocket in application code — the ethernet cable is optional hardware.</li>
+      <li>No analytics, no telemetry, no accounts, no cloud sync — ratings &amp; stats live in exactly 6 <code>localStorage</code> keys (KBs).</li>
+      <li>All JS/CSS bundled locally, fonts self-hosted — nothing third-party gets pulled at runtime.</li>
+      <li>AI memory is wipeable in one click (Settings &rarr; Wipe AI Memory) — rating and game history stay safe.</li>
+      <li>Desktop/Android wrap the identical static build — no extra permissions beyond the web build.</li>
+    </ul>
+
+    <h3 class="arch-h3">Engine verification</h3>
+    <pre class="cmd-block">bun run scripts/perft.ts         # move-generation correctness (standard perft positions)
+bun run scripts/test-engine.ts   # tactical suite: mates, forks, promotions, self-play
+bun run scripts/test-book.ts     # opening book integrity
+bun run scripts/test-learning.ts # adaptive learning behaviour</pre>
+    <p class="cmd-note">CI runs these on every push; releases (Windows .exe / macOS .dmg / Linux .AppImage &amp; .deb / Android .apk) are built automatically by GitHub Actions on version tags.</p>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="section-inner">
+    <div class="section-head">
+      <span class="kicker">Feature Set</span>
+      <h2 class="section-title">Tournament chess, <span class="hl-serif">in your pocket.</span></h2>
+    </div>
+    <div class="chips-block">
+      <p class="chips-label">Game &amp; AI</p>
+      <div class="chips">
+        <span class="chip">4 difficulty levels</span><span class="chip">Adaptive learning (EWMA player model)</span><span class="chip">Memory book</span><span class="chip">Eval bar</span><span class="chip">Eval graph</span><span class="chip">Move classification</span><span class="chip">Accuracy scores</span><span class="chip">Opening detection</span><span class="chip">PGN export</span><span class="chip">Hint system</span>
+      </div>
+    </div>
+    <div class="chips-block">
+      <p class="chips-label">Rules &amp; clocks</p>
+      <div class="chips">
+        <span class="chip">Castling</span><span class="chip">En passant</span><span class="chip">Promotion picker</span><span class="chip">Threefold repetition</span><span class="chip">50-move rule</span><span class="chip">Stalemate</span><span class="chip">Insufficient material</span><span class="chip">3+2 / 5&rsquo; / 10&rsquo; / 15+10</span><span class="chip">Time expiry = loss</span><span class="chip">Low-time warning</span><span class="chip">Pass &amp; play + board flip</span>
+      </div>
+    </div>
+    <div class="chips-block">
+      <p class="chips-label">Polish</p>
+      <div class="chips">
+        <span class="chip">6 board themes</span><span class="chip">Piece animations</span><span class="chip">WebAudio sounds</span><span class="chip">Legal-move dots</span><span class="chip">Dark / light mode</span><span class="chip">Local Elo + streaks</span><span class="chip">Last-50 game archive</span><span class="chip">100% offline PWA</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="install">
+  <div class="section-inner">
+    <div class="section-head">
+      <span class="kicker">Get It</span>
+      <h2 class="section-title">Pick your <span class="hl-serif">platform.</span></h2>
+    </div>
+    <ul class="reqs">
+      <li>Windows — .exe installer</li>
+      <li>macOS — .dmg (arm64 / x64)</li>
+      <li>Linux — .AppImage / .deb</li>
+      <li>Android — .apk</li>
+      <li>iOS — Add to Home Screen</li>
+      <li>Any browser — PWA</li>
+    </ul>
+    <p class="cmd-note" style="margin-bottom:18px">Installers for every platform are built automatically on each release — grab them from <a href="https://github.com/BilalAjmad/chessmind-local/releases" target="_blank" rel="noopener noreferrer">Releases</a>, or play instantly at <a href="https://bilalajmad.github.io/chessmind-local" target="_blank" rel="noopener noreferrer">bilalajmad.github.io/chessmind-local</a>.</p>
+    <pre class="cmd-block"># build from source
+git clone https://github.com/BilalAjmad/chessmind-local
+cd chessmind-local
+bun install
+bun run dev        # http://localhost:3000</pre>
+    <p class="cmd-note">Requirements: <code>Bun</code> (recommended) + <code>Node.js 20+</code> for Electron/Capacitor builds. Unsigned installers — macOS: right-click &rarr; Open once; Windows: More info &rarr; Run anyway.</p>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="section-inner">
+    <div class="section-head">
+      <span class="kicker">FAQ</span>
+      <h2 class="section-title">Quick <span class="hl-serif">answers.</span></h2>
+    </div>
+    <div class="faqs">
+      <div class="faq">
+        <button class="faq-q" type="button" aria-expanded="false">Is this really not Stockfish?<span class="chev">+</span></button>
+        <div class="faq-a"><p>Really. ~2600 lines of original TypeScript: 0x88 board, alpha-beta + quiescence, PeSTO tapered eval, its own opening book, its own Zobrist hashing. The CI suite (perft, tactical self-play) exists because it had to be proven, not assumed.</p></div>
+      </div>
+      <div class="faq">
+        <button class="faq-q" type="button" aria-expanded="false">How can Easy be beatable if the engine is strong?<span class="chev">+</span></button>
+        <div class="faq-a"><p>Levels change the search, not a hidden nerf list. Easy runs depth-2 with a softmax temperature of 140 — it samples moves probabilistically, making human-like errors. Master runs depth-14 with temperature 0 and plays its best line.</p></div>
+      </div>
+      <div class="faq">
+        <button class="faq-q" type="button" aria-expanded="false">What does the AI remember about me?<span class="chev">+</span></button>
+        <div class="faq-a"><p>Only your VS-AI games: an EWMA profile (aggression, blunder/mistake rate, accuracy, average move time, opening preferences) plus a memory book of lines that worked/didn&rsquo;t. It shapes move selection and coaching hints. Wipe it anytime in Settings — your rating and archives stay.</p></div>
+      </div>
+      <div class="faq">
+        <button class="faq-q" type="button" aria-expanded="false">Does it work without internet?<span class="chev">+</span></button>
+        <div class="faq-a"><p>Yes — 100%. No fetch/XHR/WebSocket anywhere in the app; everything ships in the static bundle. PWA install + service worker = full offline play, forever.</p></div>
+      </div>
+      <div class="faq">
+        <button class="faq-q" type="button" aria-expanded="false">Which platform should I pick?<span class="chev">+</span></button>
+        <div class="faq-a"><p>Any is the right answer — same code. Desktop installers are best for everyday play, Android APK for the couch, and the browser build needs no install at all (works offline after first load).</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">ChessMind Local — MIT License · Built by Bilal Khan · <a href="index.html" style="text-decoration:underline;text-underline-offset:3px">Back to portfolio</a></footer>
+
+</div>
+<script>
+(function(){
+  document.querySelectorAll('.faq').forEach(function(item){
+    var btn = item.querySelector('.faq-q');
+    if(!btn) return;
+    btn.addEventListener('click', function(){
+      var open = item.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+})();
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){})}</script>
+
+<div id="rotate-gate" aria-label="Rotate your device to landscape">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>
+    <path d="M4 9a9 9 0 0 1 15-3"/><path d="M19 3v3h-3"/>
+    <path d="M20 15a9 9 0 0 1-15 3"/><path d="M5 21v-3h3"/>
+  </svg>
+  <h2>Rotate your device</h2>
+  <p>Turn your phone sideways to view the full portfolio in landscape.</p>
+</div>
+
+</body>
+</html>

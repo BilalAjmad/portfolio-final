@@ -1,0 +1,424 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>CCTV Detect — Real-time Object Detection in Your Browser · Bilal Khan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#000 !important;color:#fff}
+html{scroll-behavior:smooth}
+body{
+  background:#000;color:#fff;
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;position:relative;text-rendering:optimizeLegibility;
+}
+:root{
+  --bg:#000;--text:#fff;--muted:#9a9a9a;--muted2:#c4c2c3;
+  --border:rgba(255,255,255,.16);--border-soft:rgba(255,255,255,.12);
+  --dotfont:"BubbledotICG-FinePos","Space Grotesk",monospace;
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+::selection{background:rgba(255,255,255,.2)}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+.grain{position:fixed;inset:-50%;z-index:100;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.page{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+
+.header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;
+  padding:20px clamp(16px,4vw,44px) 10px;position:relative;z-index:50;max-width:1180px;margin:0 auto;width:100%}
+.back-link{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#c4c2c3;letter-spacing:-.01em;
+  transition:color .2s,transform .2s}
+.back-link:hover{color:#fff;transform:translateX(-2px)}
+.back-link svg{width:16px;height:16px}
+.header-link{font-size:13px;color:var(--muted2);border:1px solid var(--border-soft);border-radius:999px;padding:9px 16px;
+  transition:border-color .25s,color .25s}
+.header-link:hover{border-color:rgba(235,235,235,.8);color:#fff}
+
+.hero{display:flex;align-items:center;justify-content:center;padding:clamp(48px,8vh,96px) clamp(16px,4vw,44px);position:relative;z-index:1}
+.hero-inner{max-width:820px;text-align:center}
+.tag-row{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-bottom:22px;padding:9px 18px;border-radius:999px;
+  background:rgba(255,255,255,.06);border:1px solid var(--border-soft);color:var(--muted2);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+h1.name{font-family:var(--dotfont);font-weight:400;font-size:clamp(38px,7.2vw,80px);line-height:1.08;letter-spacing:-.03em}
+.sub-serif{font-family:"Instrument Serif","Times New Roman",serif;font-style:italic;color:#9a9a9a;font-size:clamp(20px,3vw,30px);letter-spacing:-.03em;margin-top:14px}
+.lede{font-size:16.5px;color:var(--muted);line-height:1.65;letter-spacing:-.015em;max-width:620px;margin:22px auto 0}
+
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 24px;border-radius:999px;
+  font-size:14px;font-weight:500;letter-spacing:-.02em;white-space:nowrap;
+  transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,filter .35s,border-color .35s}
+.btn-solid{background:linear-gradient(180deg,#fff 0%,#e7e7e7 48%,#cfcfcf 100%);color:#111;border:1px solid #fff;
+  box-shadow:0 0 0 1px rgba(255,255,255,.15),0 0 22px rgba(255,255,255,.32),0 0 44px rgba(255,255,255,.12)}
+.btn-solid:hover{transform:translateY(-2px) scale(1.02);filter:brightness(1.05)}
+.btn-ghost{color:#fff;border:1px solid rgba(198,198,198,.55);
+  background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(0,0,0,.5) 46%,rgba(150,170,200,.1))}
+.btn-ghost:hover{border-color:rgba(220,230,255,.8);box-shadow:0 0 24px rgba(170,200,255,.28)}
+.cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:30px}
+
+.section{position:relative;z-index:1;padding:clamp(48px,7vh,84px) clamp(16px,4vw,44px);border-top:1px solid rgba(255,255,255,.06)}
+.section-inner{max-width:1060px;margin:0 auto}
+.section-head{max-width:760px;margin:0 auto clamp(28px,5vh,48px);text-align:center}
+.kicker{font-family:var(--dotfont);color:#8e8e8e;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;display:block;margin-bottom:14px}
+.section-title{font-family:var(--dotfont);font-weight:400;font-size:clamp(24px,3.4vw,38px);letter-spacing:-.03em;line-height:1.18}
+.section-title .hl-serif{color:#9a9a9a}
+
+.stats-row{display:flex;justify-content:center;gap:clamp(20px,5vw,56px);flex-wrap:wrap;margin-top:34px}
+.stat-block{text-align:center;min-width:110px}
+.stat-block b{font-family:var(--dotfont);font-size:clamp(30px,4.6vw,46px);color:#fff;display:block;line-height:1}
+.stat-block span{color:var(--muted2);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;display:block;margin-top:8px}
+
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:920px;margin:0 auto}
+.feature{border:1px solid var(--border-soft);background:rgba(12,12,12,.55);border-radius:16px;padding:22px}
+.feature h3{font-family:var(--dotfont);font-size:15.5px;color:#fff;margin-bottom:8px;letter-spacing:-.01em}
+.feature p{color:var(--muted);font-size:14px;line-height:1.62}
+.feature code{color:#9fa6ff;font-size:13px;background:rgba(0,0,0,.4);padding:2px 7px;border-radius:5px}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1060px;margin:0 auto}
+.step{border:1px solid var(--border-soft);border-radius:16px;background:rgba(12,12,12,.55);padding:20px}
+.step-num{font-family:var(--dotfont);font-size:26px;color:#5f5f5f;display:block;margin-bottom:10px}
+.step h3{font-size:14.5px;font-weight:600;margin-bottom:7px;letter-spacing:-.01em}
+.step p{color:var(--muted);font-size:13px;line-height:1.55}
+.step code{color:#9fa6ff;font-size:12.5px;background:rgba(0,0,0,.4);padding:1px 6px;border-radius:5px}
+
+.arch{display:grid;gap:0;max-width:920px;margin:0 auto}
+.layer{border:1px solid var(--border-soft);background:rgba(12,12,12,.6);border-radius:16px;padding:18px 22px;text-align:center}
+.layer-tag{font-family:var(--dotfont);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8e8e8e}
+.layer-title{font-size:19px;font-weight:600;margin:8px 0 6px;letter-spacing:-.01em}
+.layer-sub{color:var(--muted);font-size:13px;line-height:1.6;max-width:740px;margin:0 auto}
+.layer-sub code{color:#9fa6ff;font-size:12px;background:rgba(0,0,0,.4);padding:1px 7px;border-radius:5px}
+.pill-inline{font-size:10.5px;color:var(--muted2);border:1px solid var(--border-soft);border-radius:999px;padding:2px 10px;margin-left:8px;letter-spacing:.05em;vertical-align:2px}
+.arrow{text-align:center;color:#8e8e8e;font-size:11.5px;padding:11px 8px;letter-spacing:.03em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.6}
+.arch-h3{max-width:920px;margin:36px auto 14px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted2);font-family:var(--dotfont);font-weight:400}
+.trace{max-width:920px;margin:0 auto;display:grid;gap:10px;list-style:none;counter-reset:step;padding:0}
+.trace li{position:relative;border:1px solid var(--border-soft);border-radius:14px;background:rgba(12,12,12,.55);padding:12px 16px 12px 48px;color:var(--muted);font-size:13.5px;line-height:1.6;counter-increment:step}
+.trace li::before{content:counter(step);position:absolute;left:16px;top:11px;font-family:var(--dotfont);color:#5f5f5f;font-size:15px}
+.trace code,.lim code{color:#9fa6ff;font-size:12.5px;background:rgba(0,0,0,.4);padding:1px 6px;border-radius:5px}
+.safety{max-width:920px;margin:0 auto;color:var(--muted);font-size:13.5px;line-height:1.95;list-style:none;padding:0}
+.safety li{padding-left:24px;position:relative}
+.safety li::before{content:"+";position:absolute;left:2px;color:#7ee2a8;font-weight:700}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;max-width:920px;margin:0 auto}
+.chips-block{max-width:920px;margin:0 auto 16px}
+.chips-label{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);margin:0 auto 10px;max-width:920px}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--border-soft);background:rgba(12,12,12,.55);color:var(--muted2);font-size:12.5px}
+
+.reqs{max-width:760px;margin:0 auto 26px;color:var(--muted);font-size:14.5px;line-height:1.9;text-align:center;list-style:none}
+.reqs li{display:inline-block;border:1px solid var(--border-soft);border-radius:999px;padding:6px 14px;margin:4px;font-size:13px;color:var(--muted2)}
+.cmd-block{max-width:760px;margin:0 auto;background:#0d0d0f;border:1px solid var(--border-soft);border-radius:14px;
+  padding:18px 20px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#c9f0c9;overflow-x:auto;line-height:1.7;white-space:pre}
+.cmd-note{max-width:760px;margin:12px auto 0;color:var(--muted);font-size:12.5px;text-align:center;line-height:1.7}
+.cmd-note code{color:#9fa6ff;font-size:12px;background:rgba(0,0,0,.4);padding:1px 6px;border-radius:5px}
+
+.table-wrap{max-width:920px;margin:0 auto;overflow-x:auto}
+table.lim{width:100%;border-collapse:collapse;font-size:14px}
+table.lim th,table.lim td{border:1px solid var(--border-soft);padding:11px 14px;text-align:left}
+table.lim th{background:rgba(255,255,255,.05);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2)}
+table.lim td:last-child{color:var(--muted2)}
+
+.faqs{max-width:720px;margin:0 auto;display:grid;gap:10px}
+.faq{border:1px solid var(--border-soft);border-radius:14px;background:rgba(12,12,12,.55);overflow:hidden}
+.faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;color:#fff;
+  font-family:inherit;font-size:14.5px;padding:16px 18px;text-align:left;cursor:pointer}
+.faq-q .chev{transition:transform .3s;color:#9a9a9a;flex:none;font-size:18px;line-height:1}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .35s cubic-bezier(.22,1,.36,1)}
+.faq.open .faq-a{max-height:340px}
+.faq.open .chev{transform:rotate(45deg)}
+.faq-a p{padding:0 18px 16px;color:var(--muted);font-size:13.5px;line-height:1.65;margin:0}
+.faq-a code{color:#9fa6ff;font-size:12.5px}
+
+.foot{background:#000;text-align:center;color:#666;font-size:12px;padding:26px 16px 34px;border-top:1px solid rgba(255,255,255,.06)}
+
+@media (max-width:900px){
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .grid-2{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .steps{grid-template-columns:1fr}
+  .header-link{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  html{scroll-behavior:auto}
+}
+
+
+
+@media (max-width:768px) and (orientation:portrait){
+  html,body{width:100%!important;height:100%!important;transform:none!important;position:static!important;left:auto!important;top:auto!important;overflow:hidden!important}
+  #rotate-gate{display:flex!important}
+}
+#rotate-gate{display:none;position:fixed;inset:0;z-index:2147483000;background:#000;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px}
+#rotate-gate svg{width:84px;height:84px;animation:rot 2.2s ease-in-out infinite}
+#rotate-gate h2{font-family:var(--dotfont,"Space Grotesk",monospace);font-size:clamp(22px,6vw,30px);color:#fff;margin-top:26px;letter-spacing:-.02em}
+#rotate-gate p{color:#9a9a9a;font-size:13.5px;line-height:1.6;max-width:280px;margin-top:10px}
+@keyframes rot{0%,100%{transform:rotate(0)}50%{transform:rotate(-90deg)}}
+
+
+/* instant content: no entrance fades, fastest scroll */
+.appear,html.anim-on .appear{animation:none!important;animation-name:none!important;opacity:1!important;transform:none!important;visibility:visible!important}
+html{scroll-behavior:auto!important}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="page">
+
+<header class="header">
+  <a class="back-link" href="index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+    Back to portfolio
+  </a>
+  <a class="header-link" href="https://github.com/BilalAjmad/cctv-detect-ai" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <span class="tag-row">React 18 · TypeScript · YOLO26s · ONNX · MIT</span>
+    <h1 class="name">CCTV Detect</h1>
+    <p class="sub-serif">Your camera is the model&rsquo;s eyes. Nothing leaves the device.</p>
+    <p class="lede">Real-time CCTV object detection running entirely in the browser — YOLO26s via onnxruntime-web (WASM), inference on a Web Worker, zero server, zero cloud, zero API keys. Heatmaps, zones, alerts, recording, tracking.</p>
+    <div class="cta">
+      <a class="btn btn-solid" href="https://bilalajmad.github.io/cctv-detect-ai/" target="_blank" rel="noopener noreferrer">Try It Live</a>
+      <a class="btn btn-ghost" href="https://github.com/BilalAjmad/cctv-detect-ai" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+    </div>
+    <div class="stats-row">
+      <div class="stat-block"><b>80</b><span>COCO classes</span></div>
+      <div class="stat-block"><b>0.8</b><span>FPS inference</span></div>
+      <div class="stat-block"><b>150</b><span>KB JS bundle</span></div>
+      <div class="stat-block"><b>MIT</b><span>License</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="what">
+  <div class="section-inner">
+    <div class="section-head">
+      <span class="kicker">What Is This</span>
+      <h2 class="section-title">A CCTV AI that <span class="hl-serif">never phones home.</span></h2>
+    </div>
+    <div class="grid-2">
+      <div class="feature">
+        <h3>The Problem</h3>
+        <p>Security camera analytics usually mean streaming your video to someone&rsquo;s cloud, paying per camera, and trusting their retention policy. Private spaces can&rsquo;t wait for an API round-trip anyway.</p>
+      </div>
+      <div class="feature">
+        <h3>The Answer</h3>
+        <p>CCTV Detect runs the whole pipeline in the browser: camera frames &rarr; letterboxed tensor &rarr; YOLO26s (ONNX, ~38MB) on onnxruntime-web&rsquo;s WASM runtime in a Web Worker &rarr; NMS &rarr; tracker, heatmap, alerts. The feed never leaves the device — not once.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="section-inner">
+    <div class="section-head">
+      <span class="kicker">How It Works</span>
+      <h2 class="section-title">Frames in, <span class="hl-serif">insights out.</span></h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="step-num">01</span>
+        <h3>Camera capture</h3>
+        <p><code>getUserMedia</code> opens the webcam (or any CCTV-style feed) on a canvas render loop at 60fps — responsive from 320px phones to 2560px walls, touch-friendly.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">02</span>
+        <h3>Worker inference</h3>
+        <p>Every ~1.2s a frame is grabbed as ImageData and posted to the Web Worker: letterbox preprocess &rarr; YOLO26s (ONNX, onnxruntime-web WASM) &rarr; NMS postprocess with adjustable confidence &amp; IoU thresholds.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">03</span>
+        <h3>Post-processing</h3>
+        <p>Raw detections flow into the <code>CentroidTracker</code> (persistent track IDs + dwell time), the Gaussian-splat <code>HeatmapGrid</code>, and the alerts engine — intrusion zones, line-crossing, loitering, crowd counting.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">04</span>
+        <h3>You see it live</h3>
+        <p>Canvas overlay renders boxes, heatmaps, zones and the alert feed at 60fps. Inference stays at ~0.8 FPS on CPU — deliberately throttled; pauses entirely when the tab is hidden to save battery.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="architecture">
+  <div class="section-inner">
+    <div class="section-head">
+      <span class="kicker">Architecture</span>
+      <h2 class="section-title">Main thread renders. <span class="hl-serif">Worker thinks.</span></h2>
+    </div>
+
+    <div class="arch" aria-label="CCTV Detect architecture layers">
+      <div class="layer">
+        <span class="layer-tag">Layer 3 · Main Thread</span>
+        <div class="layer-title">Camera · Canvas · UI<span class="pill-inline">React 18 + TypeScript strict</span></div>
+        <div class="layer-sub"><code>getUserMedia</code> for the feed &rarr; canvas 60fps render loop (boxes, heatmap, zones, thermal Ironbow LUT) &rarr; React sidebar with controls, alert panel, zone editor, recording toggle. Vanilla CSS with variables — no Tailwind. An <code>ErrorBoundary</code> keeps worker failures from whiting out the app.</div>
+      </div>
+
+      <div class="arrow">&darr;&nbsp; ImageData (~1.2s cadence) — posted, not copied: zero main-thread blocking<br>&uarr;&nbsp; Detection[] — class, box, score</div>
+
+      <div class="layer">
+        <span class="layer-tag">Layer 2 · Web Worker</span>
+        <div class="layer-title">Inference core<span class="pill-inline">onnxruntime-web 1.31 · WASM · YOLO26s</span></div>
+        <div class="layer-sub">Pure function pipeline: <strong>letterbox</strong> preprocess (aspect-preserving resize + pad) &rarr; <strong>YOLO26s ONNX</strong> forward pass (~820ms on CPU) &rarr; <strong>NMS</strong> with adjustable IoU (nms.ts is dependency-free and unit-tested, 6 Vitest cases) &rarr; typed <code>Detection</code> array back to the main thread.</div>
+      </div>
+
+      <div class="arrow">&darr;&nbsp; Detection[] per inference tick<br>&uarr;&nbsp; tracks · heatmap cells · alert events</div>
+
+      <div class="layer">
+        <span class="layer-tag">Layer 1 · Analysis</span>
+        <div class="layer-title">Track · Map · Alert</div>
+        <div class="layer-sub"><code>tracker.ts</code> centroid tracking with persistent IDs &amp; dwell time &middot; <code>heatmap.ts</code> Gaussian splats with slow decay &middot; zone engine (intrusion / line-crossing / loitering / crowd-count) with severity-graded alerts and bounded history &middot; MediaRecorder annotated WebM capture (12fps, 0.4 Mbps).</div>
+      </div>
+    </div>
+
+    <h3 class="arch-h3">One detection, end to end</h3>
+    <ol class="trace">
+      <li>Every 1.2s (when the tab is visible), the render loop snapshots the video into an <code>ImageData</code> and posts it to the worker via <code>postMessage</code>.</li>
+      <li>The worker letterboxes the frame (fit + pad to model input), and feeds it to YOLO26s through onnxruntime-web&rsquo;s WASM backend — no GPU required, runs anywhere.</li>
+      <li>Output tensors are decoded, confidence-filtered, and reduced with NMS (IoU threshold slider, separate confidence slider in the UI).</li>
+      <li><code>Detection[]</code> (class, box, score) returns to the main thread; <code>lastDetsRef</code> holds them for the next overlay paint.</li>
+      <li>CentroidTracker assigns/updates persistent IDs, computes dwell time, feeds the heatmap (splat at center) and evaluates zone rules &rarr; alerts panel with severity.</li>
+      <li>If recording is armed, the annotated canvas is captured via <code>MediaRecorder</code> as WebM and offered for download.</li>
+    </ol>
+
+    <h3 class="arch-h3">Trust &amp; privacy model</h3>
+    <ul class="safety">
+      <li>Zero network after first load — model and WASM runtime are cached (offline-capable).</li>
+      <li>Camera frames never leave the device — there is no upload path in the code at all.</li>
+      <li>No analytics, no cookies, no accounts, no keys — the live demo works because everything is local.</li>
+      <li>Tab hidden &rarr; inference pauses automatically (<code>visibilitychange</code>) — low battery, polite CPU.</li>
+      <li>Inference throttled to 1.2s cadence — the UI stays at 60fps regardless of model speed.</li>
+    </ul>
+
+    <h3 class="arch-h3">Honest performance</h3>
+    <div class="table-wrap">
+      <table class="lim">
+        <thead><tr><th>Metric</th><th>Reality</th></tr></thead>
+        <tbody>
+          <tr><td>JS bundle</td><td>~150 KB (gzipped), excluding model/runtime</td></tr>
+          <tr><td>Model</td><td>YOLO26s ONNX, ~38 MB — auto-downloads from GitHub release on <code>npm install</code></td></tr>
+          <tr><td>WASM runtime</td><td>~44 MB onnxruntime-web ort/ files, shipped with the app</td></tr>
+          <tr><td>Inference</td><td>~820ms per frame (~0.8 FPS) on CPU — detection is a background signal, not realtime video analysis</td></tr>
+          <tr><td>Render loop</td><td>60 FPS main thread — overlay repaints independently of inference</td></tr>
+          <tr><td>First load</td><td>~3–5s (model + runtime fetch, then cached)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="section-inner">
+    <div class="section-head">
+      <span class="kicker">The Toolkit</span>
+      <h2 class="section-title">Everything a lens <span class="hl-serif">should know.</span></h2>
+    </div>
+    <div class="chips-block">
+      <p class="chips-label">Detection &amp; vision</p>
+      <div class="chips">
+        <span class="chip">YOLO26s · 80 classes</span><span class="chip">Confidence slider</span><span class="chip">IoU / NMS threshold</span><span class="chip">Adjustable everything</span><span class="chip">Centroid tracking (IDs)</span><span class="chip">Dwell time</span><span class="chip">FaceDetector API (Chrome/Edge)</span>
+      </div>
+    </div>
+    <div class="chips-block">
+      <p class="chips-label">Overlays &amp; insight</p>
+      <div class="chips">
+        <span class="chip">Gaussian heatmap (decay)</span><span class="chip">Thermal — Ironbow LUT</span><span class="chip">Motion-aware thermal boost</span><span class="chip">Flashlight mode</span><span class="chip">Intrusion zones</span><span class="chip">Line-crossing zones</span><span class="chip">Loitering zones</span><span class="chip">Crowd counting</span><span class="chip">Severity alerts</span><span class="chip">Bounded alert history</span>
+      </div>
+    </div>
+    <div class="chips-block">
+      <p class="chips-label">Capture &amp; reach</p>
+      <div class="chips">
+        <span class="chip">Annotated WebM recording</span><span class="chip">12fps · 0.4 Mbps</span><span class="chip">One-click download</span><span class="chip">320px → 2560px</span><span class="chip">Keyboard navigation</span><span class="chip">ARIA labels</span><span class="chip">Offline after first load</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="install">
+  <div class="section-inner">
+    <div class="section-head">
+      <span class="kicker">Run It</span>
+      <h2 class="section-title">Or just <span class="hl-serif">open the link.</span></h2>
+    </div>
+    <div class="cta" style="margin-bottom:26px">
+      <a class="btn btn-solid" href="https://bilalajmad.github.io/cctv-detect-ai/" target="_blank" rel="noopener noreferrer">bilalajmad.github.io/cctv-detect-ai</a>
+    </div>
+    <pre class="cmd-block">git clone https://github.com/BilalAjmad/cctv-detect-ai
+cd cctv-detect-ai
+npm install        # YOLO26s (~38MB) auto-downloads from the release
+npm run dev        # http://localhost:5173
+npm run test       # Vitest — 6 tests
+npm run lint       # ESLint 9 (flat config)
+npm run build      # type-check + production build</pre>
+    <p class="cmd-note">Node.js required. Works on Windows, macOS and Linux. The model auto-downloads on install — no manual fetch, no keys, no accounts. Camera permission required (getUserMedia).</p>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="section-inner">
+    <div class="section-head">
+      <span class="kicker">FAQ</span>
+      <h2 class="section-title">Quick <span class="hl-serif">answers.</span></h2>
+    </div>
+    <div class="faqs">
+      <div class="faq">
+        <button class="faq-q" type="button" aria-expanded="false">Why only ~0.8 FPS inference?<span class="chev">+</span></button>
+        <div class="faq-a"><p>YOLO26s on CPU via WASM genuinely takes ~820ms per frame. The trick is the split: inference runs throttled (1.2s cadence) in a Web Worker while the render loop stays at 60fps — boxes just update when new detections land. It&rsquo;s a surveillance-style analysis, not a video game.</p></div>
+      </div>
+      <div class="faq">
+        <button class="faq-q" type="button" aria-expanded="false">Can it detect my face specifically?<span class="chev">+</span></button>
+        <div class="faq-a"><p>YOLO26s detects the generic <code>person</code> class (COCO) — full-body presence, not identity. Chrome/Edge also get native <code>FaceDetector</code> for face rectangles. No face recognition, no templates, nothing biometric leaves the page.</p></div>
+      </div>
+      <div class="faq">
+        <button class="faq-q" type="button" aria-expanded="false">Does it need a GPU?<span class="chev">+</span></button>
+        <div class="faq-a"><p>No — that&rsquo;s the point. onnxruntime-web&rsquo;s WASM backend runs on any CPU. If your machine is beefy it just runs the same pipeline with headroom; there&rsquo;s no CUDA/WebGPU requirement or install.</p></div>
+      </div>
+      <div class="faq">
+        <button class="faq-q" type="button" aria-expanded="false">Where do recordings go?<span class="chev">+</span></button>
+        <div class="faq-a"><p>Nowhere except your filesystem. Recording uses the canvas + <code>MediaRecorder</code>, produces an annotated WebM (12fps, 0.4 Mbps), and downloads locally when you stop. There is no upload endpoint in the app.</p></div>
+      </div>
+      <div class="faq">
+        <button class="faq-q" type="button" aria-expanded="false">Can I use a real CCTV/IP camera?<span class="chev">+</span></button>
+        <div class="faq-a"><p>Anything the browser can see as a camera input — USB capture cards, virtual cameras (OBS), MJPEG-to-video bridges. The app doesn&rsquo;t handshake with NVRs directly; it consumes camera-class feeds via getUserMedia.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">CCTV Detect — MIT License · Built by Bilal Khan · <a href="index.html" style="text-decoration:underline;text-underline-offset:3px">Back to portfolio</a></footer>
+
+</div>
+<script>
+(function(){
+  document.querySelectorAll('.faq').forEach(function(item){
+    var btn = item.querySelector('.faq-q');
+    if(!btn) return;
+    btn.addEventListener('click', function(){
+      var open = item.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+})();
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){})}</script>
+
+<div id="rotate-gate" aria-label="Rotate your device to landscape">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>
+    <path d="M4 9a9 9 0 0 1 15-3"/><path d="M19 3v3h-3"/>
+    <path d="M20 15a9 9 0 0 1-15 3"/><path d="M5 21v-3h3"/>
+  </svg>
+  <h2>Rotate your device</h2>
+  <p>Turn your phone sideways to view the full portfolio in landscape.</p>
+</div>
+
+</body>
+</html>

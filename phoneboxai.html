@@ -1,0 +1,457 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>PhoneBoxAI — Your AI Agent's Real Android Phone · Bilal Khan</title>
+<link rel="icon" href="assets/mobilebox.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#000 !important;color:#fff}
+html{scroll-behavior:smooth}
+body{
+  background:#000;color:#fff;
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;position:relative;text-rendering:optimizeLegibility;
+}
+:root{
+  --bg:#000;--text:#fff;--muted:#9a9a9a;--muted2:#c4c2c3;
+  --border:rgba(255,255,255,.16);--border-soft:rgba(255,255,255,.12);
+  --dotfont:"BubbledotICG-FinePos","Space Grotesk",monospace;
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+::selection{background:rgba(255,255,255,.2)}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+.grain{position:fixed;inset:-50%;z-index:100;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.page{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+
+.header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;
+  padding:20px clamp(16px,4vw,44px) 10px;position:relative;z-index:50;max-width:1180px;margin:0 auto;width:100%}
+.back-link{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#c4c2c3;letter-spacing:-.01em;
+  transition:color .2s,transform .2s}
+.back-link:hover{color:#fff;transform:translateX(-2px)}
+.back-link svg{width:16px;height:16px}
+.header-link{font-size:13px;color:var(--muted2);border:1px solid var(--border-soft);border-radius:999px;padding:9px 16px;
+  transition:border-color .25s,color .25s}
+.header-link:hover{border-color:rgba(235,235,235,.8);color:#fff}
+
+.hero{display:flex;align-items:center;justify-content:center;padding:clamp(48px,8vh,96px) clamp(16px,4vw,44px);position:relative;z-index:1}
+.hero-inner{max-width:820px;text-align:center}
+.tag-row{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-bottom:22px;padding:9px 18px;border-radius:999px;
+  background:rgba(255,255,255,.06);border:1px solid var(--border-soft);color:var(--muted2);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+h1.name{font-family:var(--dotfont);font-weight:400;font-size:clamp(44px,8vw,88px);line-height:1.05;letter-spacing:-.03em}
+.sub-serif{font-family:"Instrument Serif","Times New Roman",serif;font-style:italic;color:#9a9a9a;font-size:clamp(20px,3vw,30px);letter-spacing:-.03em;margin-top:14px}
+.lede{font-size:16.5px;color:var(--muted);line-height:1.65;letter-spacing:-.015em;max-width:600px;margin:22px auto 0}
+
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 24px;border-radius:999px;
+  font-size:14px;font-weight:500;letter-spacing:-.02em;white-space:nowrap;
+  transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,filter .35s,border-color .35s}
+.btn-solid{background:linear-gradient(180deg,#fff 0%,#e7e7e7 48%,#cfcfcf 100%);color:#111;border:1px solid #fff;
+  box-shadow:0 0 0 1px rgba(255,255,255,.15),0 0 22px rgba(255,255,255,.32),0 0 44px rgba(255,255,255,.12)}
+.btn-solid:hover{transform:translateY(-2px) scale(1.02);filter:brightness(1.05)}
+.btn-ghost{color:#fff;border:1px solid rgba(198,198,198,.55);
+  background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(0,0,0,.5) 46%,rgba(150,170,200,.1))}
+.btn-ghost:hover{border-color:rgba(220,230,255,.8);box-shadow:0 0 24px rgba(170,200,255,.28)}
+.cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:30px}
+
+.section{position:relative;z-index:1;padding:clamp(48px,7vh,84px) clamp(16px,4vw,44px);border-top:1px solid rgba(255,255,255,.06)}
+.section-inner{max-width:1060px;margin:0 auto}
+.section-head{max-width:760px;margin:0 auto clamp(28px,5vh,48px);text-align:center}
+.kicker{font-family:var(--dotfont);color:#8e8e8e;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;display:block;margin-bottom:14px}
+.section-title{font-family:var(--dotfont);font-weight:400;font-size:clamp(24px,3.4vw,38px);letter-spacing:-.03em;line-height:1.18}
+.section-title .hl-serif{color:#9a9a9a}
+
+.stats-row{display:flex;justify-content:center;gap:clamp(20px,5vw,56px);flex-wrap:wrap;margin-top:34px}
+.stat-block{text-align:center;min-width:110px}
+.stat-block b{font-family:var(--dotfont);font-size:clamp(34px,5vw,50px);color:#fff;display:block;line-height:1}
+.stat-block span{color:var(--muted2);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;display:block;margin-top:8px}
+
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:920px;margin:0 auto}
+.feature{border:1px solid var(--border-soft);background:rgba(12,12,12,.55);border-radius:16px;padding:22px}
+.feature h3{font-family:var(--dotfont);font-size:15.5px;color:#fff;margin-bottom:8px;letter-spacing:-.01em}
+.feature p{color:var(--muted);font-size:14px;line-height:1.62}
+.feature code{color:#9fa6ff;font-size:13px;background:rgba(0,0,0,.4);padding:2px 7px;border-radius:5px}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1060px;margin:0 auto}
+.step{border:1px solid var(--border-soft);border-radius:16px;background:rgba(12,12,12,.55);padding:20px;position:relative}
+.step-num{font-family:var(--dotfont);font-size:26px;color:#5f5f5f;display:block;margin-bottom:10px}
+.step h3{font-size:14.5px;font-weight:600;margin-bottom:7px;letter-spacing:-.01em}
+.step p{color:var(--muted);font-size:13px;line-height:1.55}
+
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:920px;margin:0 auto}
+.shot{border:1px solid var(--border-soft);border-radius:18px;overflow:hidden;background:#111}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{color:var(--muted2);font-size:12px;padding:10px 12px;letter-spacing:.02em}
+
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:920px;margin:0 auto}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--border-soft);
+  background:rgba(12,12,12,.55);color:var(--muted2);font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+.reqs{max-width:760px;margin:0 auto 26px;color:var(--muted);font-size:14.5px;line-height:1.9;text-align:center;list-style:none}
+.reqs li{display:inline-block;border:1px solid var(--border-soft);border-radius:999px;padding:6px 14px;margin:4px;font-size:13px;color:var(--muted2)}
+.cmd-block{max-width:760px;margin:0 auto;background:#0d0d0f;border:1px solid var(--border-soft);border-radius:14px;
+  padding:18px 20px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#c9f0c9;overflow-x:auto;line-height:1.7}
+.cmd-note{max-width:760px;margin:12px auto 0;color:var(--muted);font-size:12.5px;text-align:center}
+
+.table-wrap{max-width:760px;margin:0 auto;overflow-x:auto}
+table.lim{width:100%;border-collapse:collapse;font-size:14px}
+table.lim th,table.lim td{border:1px solid var(--border-soft);padding:11px 14px;text-align:left}
+table.lim th{background:rgba(255,255,255,.05);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2)}
+table.lim td:last-child{color:var(--muted2)}
+
+.faqs{max-width:720px;margin:0 auto;display:grid;gap:10px}
+.faq{border:1px solid var(--border-soft);border-radius:14px;background:rgba(12,12,12,.55);overflow:hidden}
+.faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;color:#fff;
+  font-family:inherit;font-size:14.5px;padding:16px 18px;text-align:left;cursor:pointer}
+.faq-q .chev{transition:transform .3s;color:#9a9a9a;flex:none;font-size:18px;line-height:1}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .35s cubic-bezier(.22,1,.36,1)}
+.faq.open .faq-a{max-height:320px}
+.faq.open .chev{transform:rotate(45deg)}
+.faq-a p{padding:0 18px 16px;color:var(--muted);font-size:13.5px;line-height:1.65;margin:0}
+
+.foot{background:#000;text-align:center;color:#666;font-size:12px;padding:26px 16px 34px;border-top:1px solid rgba(255,255,255,.06)}
+
+.arch{display:grid;gap:0;max-width:920px;margin:0 auto}
+.layer{border:1px solid var(--border-soft);background:rgba(12,12,12,.6);border-radius:16px;padding:18px 22px;text-align:center}
+.layer-tag{font-family:var(--dotfont);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8e8e8e}
+.layer-title{font-size:19px;font-weight:600;margin:8px 0 6px;letter-spacing:-.01em}
+.layer-sub{color:var(--muted);font-size:13px;line-height:1.6;max-width:740px;margin:0 auto}
+.layer-sub code{color:#9fa6ff;font-size:12px;background:rgba(0,0,0,.4);padding:1px 7px;border-radius:5px}
+.pill-inline{font-size:10.5px;color:var(--muted2);border:1px solid var(--border-soft);border-radius:999px;padding:2px 10px;margin-left:8px;letter-spacing:.05em;vertical-align:2px}
+.arrow{text-align:center;color:#8e8e8e;font-size:11.5px;padding:11px 8px;letter-spacing:.03em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.6}
+.arch-h3{max-width:920px;margin:36px auto 14px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted2);font-family:var(--dotfont);font-weight:400}
+.trace{max-width:920px;margin:0 auto;display:grid;gap:10px;list-style:none;counter-reset:step;padding:0}
+.trace li{position:relative;border:1px solid var(--border-soft);border-radius:14px;background:rgba(12,12,12,.55);padding:12px 16px 12px 48px;color:var(--muted);font-size:13.5px;line-height:1.6;counter-increment:step}
+.trace li::before{content:counter(step);position:absolute;left:16px;top:11px;font-family:var(--dotfont);color:#5f5f5f;font-size:15px}
+.trace code,.lim code{color:#9fa6ff;font-size:12.5px;background:rgba(0,0,0,.4);padding:1px 6px;border-radius:5px}
+.safety{max-width:920px;margin:0 auto;color:var(--muted);font-size:13.5px;line-height:1.95;list-style:none;padding:0}
+.safety li{padding-left:24px;position:relative}
+.safety li::before{content:"+";position:absolute;left:2px;color:#7ee2a8;font-weight:700}
+
+@media (max-width:900px){
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .shots{grid-template-columns:repeat(2,1fr)}
+  .grid-2{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .steps{grid-template-columns:1fr}
+  .shots{grid-template-columns:1fr}
+  .header-link{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  html{scroll-behavior:auto}
+}
+
+
+
+@media (max-width:768px) and (orientation:portrait){
+  html,body{width:100%!important;height:100%!important;transform:none!important;position:static!important;left:auto!important;top:auto!important;overflow:hidden!important}
+  #rotate-gate{display:flex!important}
+}
+#rotate-gate{display:none;position:fixed;inset:0;z-index:2147483000;background:#000;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px}
+#rotate-gate svg{width:84px;height:84px;animation:rot 2.2s ease-in-out infinite}
+#rotate-gate h2{font-family:var(--dotfont,"Space Grotesk",monospace);font-size:clamp(22px,6vw,30px);color:#fff;margin-top:26px;letter-spacing:-.02em}
+#rotate-gate p{color:#9a9a9a;font-size:13.5px;line-height:1.6;max-width:280px;margin-top:10px}
+@keyframes rot{0%,100%{transform:rotate(0)}50%{transform:rotate(-90deg)}}
+
+
+/* instant content: no entrance fades, fastest scroll */
+.appear,html.anim-on .appear{animation:none!important;animation-name:none!important;opacity:1!important;transform:none!important;visibility:visible!important}
+html{scroll-behavior:auto!important}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="page">
+
+<header class="header">
+  <a class="back-link" href="index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+    Back to portfolio
+  </a>
+  <a class="header-link" href="https://github.com/BilalAjmad/PhoneBoxAI" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <span class="tag-row">Android 14 · QEMU · Rust · MCP · MIT</span>
+    <h1 class="name">PhoneBoxAI</h1>
+    <p class="sub-serif">Your AI Agent&rsquo;s Real Android Phone.</p>
+    <p class="lede">A virtual Android 14 phone (Pixel 6, 1080&times;2400) that runs on your Windows laptop — and gives your AI agent 20 MCP tools to control it completely. Every tap, swipe, screenshot, app launch and shell command. Not an emulator wrapper. A real Android phone.</p>
+    <div class="cta">
+      <a class="btn btn-solid" href="https://github.com/BilalAjmad/PhoneBoxAI" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+      <a class="btn btn-ghost" href="https://github.com/BilalAjmad/PhoneBoxAI/releases" target="_blank" rel="noopener noreferrer">Download Installer</a>
+    </div>
+    <div class="stats-row">
+      <div class="stat-block"><b>20</b><span>MCP Tools</span></div>
+      <div class="stat-block"><b>14</b><span>Android</span></div>
+      <div class="stat-block"><b>1080&times;2400</b><span>Pixel 6</span></div>
+      <div class="stat-block"><b>MIT</b><span>License</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="what">
+  <div class="section-inner">
+    <div class="section-head">
+      <span class="kicker">What Is This</span>
+      <h2 class="section-title">A real phone, <span class="hl-serif">for your agent.</span></h2>
+    </div>
+    <div class="grid-2">
+      <div class="feature">
+        <h3>The Problem</h3>
+        <p>AI agents can read and write text — but the moment a task needs a phone (an app, a Play Store download, a 2FA screen, a mobile-only site), they&rsquo;re stuck. Emulators without agent access are just demos.</p>
+      </div>
+      <div class="feature">
+        <h3>The Answer</h3>
+        <p>PhoneBoxAI boots a full Android 14 (Pixel 6 profile, 1080&times;2400) inside QEMU on Windows, then exposes it to any MCP-compatible agent — Claude, GPT, Cursor — through 20 tools. The agent gets 100% control, and sees a fresh screenshot after every action it takes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="section-inner">
+    <div class="section-head">
+      <span class="kicker">How It Works</span>
+      <h2 class="section-title">From tap-to-launch <span class="hl-serif">to agent control.</span></h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="step-num">01</span>
+        <h3>Real Android boots</h3>
+        <p>Setup downloads the Android SDK, a google_apis_playstore Android 14 system image and creates AVD <code>mobilebox</code> (Pixel 6, 1080&times;2400). QEMU boots it on Windows — your laptop webcam becomes the phone camera.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">02</span>
+        <h3>MCP server exposes 20 tools</h3>
+        <p><code>mobilebox-mcp</code>, a Rust server built on rmcp over stdio, wraps every ADB capability — screenshots, taps, swipes, keys, app launch, APK install, shell — and returns a fresh screenshot after every screen-changing call.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">03</span>
+        <h3>You connect your agent</h3>
+        <p>Add one block to your MCP client config — Claude Desktop, Cursor, Claude Code, Codex, Kilo. Point it at <code>mobilebox-mcp.exe</code> with <code>MOBILEBOX_INSTALL_DIR</code>. That&rsquo;s the whole integration.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">04</span>
+        <h3>Agent drives the phone</h3>
+        <p>&ldquo;Open Chrome and search for weather&rdquo; → the agent calls <code>launch_app</code>, <code>type_text</code>, <code>tap</code>, reads <code>describe_screen</code> for exact tap coordinates, and checks each result with <code>screenshot</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="architecture">
+  <div class="section-inner">
+    <div class="section-head">
+      <span class="kicker">Architecture</span>
+      <h2 class="section-title">Three layers. <span class="hl-serif">One real phone.</span></h2>
+    </div>
+
+    <div class="arch" aria-label="PhoneBoxAI architecture layers">
+      <div class="layer">
+        <span class="layer-tag">Layer 3 · Agent</span>
+        <div class="layer-title">Any MCP client</div>
+        <div class="layer-sub">Claude Desktop · Claude Code · Cursor · Codex CLI · Kilo — any agent that speaks MCP over stdio. The agent is the brain: it decides what to do. PhoneBoxAI is not.</div>
+      </div>
+
+      <div class="arrow">&darr;&nbsp; tools/call — tap · screenshot · adb_shell · install_apk &hellip;<br>&uarr;&nbsp; CallToolResult — image/png (base64) + text result</div>
+
+      <div class="layer">
+        <span class="layer-tag">Layer 2 · MCP Server</span>
+        <div class="layer-title">mobilebox-mcp<span class="pill-inline">Rust · rmcp · tokio</span></div>
+        <div class="layer-sub">One shared <code>Arc&lt;Mutex&lt;Adb&gt;&gt;</code> — 20 <code>#[tool]</code> handlers, JSON-RPC over stdio. Every screen-changing call immediately captures a fresh PNG and returns it as an image content block, so the agent always acts on the latest screen. <code>adb_shell</code> refuses destructive commands (<code>rm -rf</code>, <code>factory_reset</code>, <code>wipe</code>, <code>format</code>, <code>dd if=</code>, <code>mkfs</code>, fork bombs).</div>
+      </div>
+
+      <div class="arrow">&darr;&nbsp; adb binary as subprocess — argv only, no shell interpolation<br>&uarr;&nbsp; stdout text · exit codes · raw <code>exec-out screencap -p</code> bytes</div>
+
+      <div class="layer">
+        <span class="layer-tag">Layer 1 · Device</span>
+        <div class="layer-title">QEMU + Android 14<span class="pill-inline">google_apis_playstore · Pixel 6</span></div>
+        <div class="layer-sub">AVD <code>mobilebox</code> — Pixel 6 profile, 1080&times;2400, Android 14 with Play Store image. Boots in ~20–30s (quick boot). Laptop webcam is passed in as the camera; WiFi via host NAT; all app data lives inside the phone&rsquo;s own sandbox.</div>
+      </div>
+    </div>
+
+    <h3 class="arch-h3">One tool call, end to end</h3>
+    <ol class="trace">
+      <li>Your agent sends <code>tools/call { "name": "tap", "arguments": { "x": 540, "y": 1200 } }</code> as JSON-RPC over stdio.</li>
+      <li>mobilebox-mcp locks the shared <code>Adb</code> instance and spawns <code>adb -s &lt;serial&gt; shell input tap 540 1200</code> as a subprocess — arguments are passed as argv, never through a shell.</li>
+      <li>ADB delivers the input event inside the running QEMU AVD — real Android 14 renders the tap.</li>
+      <li>The server then captures the screen with <code>adb exec-out screencap -p</code>, reads the PNG bytes and base64-encodes them.</li>
+      <li>It returns <code>CallToolResult::success</code> with a <code>ContentBlock::image("image/png")</code> block — the agent literally sees the new screen and picks its next action. This see&rarr;act&rarr;see loop repeats until the task is done.</li>
+    </ol>
+
+    <h3 class="arch-h3">The Rust workspace</h3>
+    <div class="table-wrap">
+      <table class="lim">
+        <thead><tr><th>Crate</th><th>Responsibility</th></tr></thead>
+        <tbody>
+          <tr><td><code>mobilebox-common</code></td><td>Shared config &amp; paths. Auto-detects the install directory (<code>MOBILEBOX_INSTALL_DIR</code> &rarr; walk-up from the exe for <code>emulator/emulator.exe</code> &rarr; <code>%LOCALAPPDATA%\MobileBox</code>, with <code>H:\MobileBox</code> as a dev fallback), resolves <code>adb</code>/emulator paths, defines error types.</td></tr>
+          <tr><td><code>mobilebox-app</code></td><td>Windows launcher (egui/eframe). Prevents duplicate instances via <code>adb devices</code>; if the SDK/emulator is missing it first runs <code>scripts/setup.ps1</code> to download &amp; create the AVD, then spawns QEMU detached with its own process group — the phone boots, the launcher exits.</td></tr>
+          <tr><td><code>mobilebox-mcp</code></td><td>The agent-facing server. rmcp + tokio, stdio transport, 20 tools (screenshot, describe_screen, tap, swipe, long_press, type_text, press_key, launch_app, list_apps, install_apk, open_url, foreground_app, wait_for_element, device_info, battery, logcat, adb_shell, restart_emulator, is_booted, rotate), adb subprocess wrapper, screencap&rarr;base64 pipeline, destructive-command blocklist.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="arch-h3">Trust &amp; safety model</h3>
+    <ul class="safety">
+      <li>stdio transport only — the MCP server opens no network port; only your local agent process can reach it.</li>
+      <li>Host-side, every action spawns as an argv subprocess — no host shell is involved anywhere. The single raw-string tool, <code>adb_shell</code>, is blocklist-filtered before it runs.</li>
+      <li><code>adb_shell</code> runs a blocklist against destructive payloads before anything executes.</li>
+      <li>Screenshots are explicit calls, captured on demand — no background streaming of your screen.</li>
+      <li>Phone data stays inside the AVD sandbox; the host filesystem is never mounted into the phone.</li>
+      <li>Webcam access is used only as the phone camera; closing the phone/emulator revokes it entirely.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="shots">
+  <div class="section-inner">
+    <div class="section-head">
+      <span class="kicker">Inside The Phone</span>
+      <h2 class="section-title">Real screenshots, <span class="hl-serif">real Android.</span></h2>
+    </div>
+    <div class="shots">
+      <figure class="shot">
+        <img src="assets/ss_home.webp" alt="PhoneBoxAI home screen on a Pixel 6 skin" width="540" height="1200" loading="lazy">
+        <figcaption>Home — Pixel 6 Android 14</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="assets/ss_playstore.webp" alt="Google Play Store running inside PhoneBoxAI" width="540" height="1200" loading="lazy">
+        <figcaption>Google Play Store</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="assets/ss_camera.webp" alt="Camera app using the laptop webcam" width="540" height="1200" loading="lazy">
+        <figcaption>Camera — laptop webcam</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="assets/ss_settings.webp" alt="Android settings inside PhoneBoxAI" width="540" height="1200" loading="lazy">
+        <figcaption>Settings</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="tools">
+  <div class="section-inner">
+    <div class="section-head">
+      <span class="kicker">The 20 MCP Tools</span>
+      <h2 class="section-title">Every capability, <span class="hl-serif">one config block.</span></h2>
+    </div>
+    <div class="chips">
+      <span class="chip">screenshot</span><span class="chip">describe_screen</span><span class="chip">tap</span><span class="chip">swipe</span><span class="chip">long_press</span><span class="chip">type_text</span><span class="chip">press_key</span><span class="chip">launch_app</span><span class="chip">list_apps</span><span class="chip">install_apk</span><span class="chip">open_url</span><span class="chip">foreground_app</span><span class="chip">wait_for_element</span><span class="chip">device_info</span><span class="chip">battery</span><span class="chip">logcat</span><span class="chip">adb_shell</span><span class="chip">restart_emulator</span><span class="chip">is_booted</span><span class="chip">rotate</span>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="install">
+  <div class="section-inner">
+    <div class="section-head">
+      <span class="kicker">Install</span>
+      <h2 class="section-title">Desktop shortcut <span class="hl-serif">to a running phone.</span></h2>
+    </div>
+    <ul class="reqs">
+      <li>Windows 10/11 64-bit</li>
+      <li>VT-x / AMD-V in BIOS</li>
+      <li>Windows Hypervisor Platform</li>
+      <li>~2 GB disk</li>
+      <li>8 GB RAM recommended</li>
+    </ul>
+    <pre class="cmd-block">git clone https://github.com/BilalAjmad/PhoneBoxAI
+cd PhoneBoxAI
+.\scripts\setup.ps1</pre>
+    <p class="cmd-note">Or grab <code>MobileBox-Setup.exe</code> from <a href="https://github.com/BilalAjmad/PhoneBoxAI/releases" target="_blank" rel="noopener noreferrer">Releases</a> — it creates the desktop shortcut automatically. Prefer building? <code>cargo build --release --workspace</code>. The repo ships an Android SDK bootstrap (<code>scripts/setup.ps1</code>, 5–15 min first run), a phone skin (<code>skins/mobilebox_phone</code>), an NSIS installer and a Rust workspace: <code>mobilebox-app</code> (launcher), <code>mobilebox-mcp</code> (agent server), <code>mobilebox-common</code> (shared config).</p>
+  </div>
+</section>
+
+<section class="section" id="limits">
+  <div class="section-inner">
+    <div class="section-head">
+      <span class="kicker">Honest Status</span>
+      <h2 class="section-title">What works, <span class="hl-serif">what doesn&rsquo;t — yet.</span></h2>
+    </div>
+    <div class="table-wrap">
+      <table class="lim">
+        <thead><tr><th>Feature</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Google Play Store</td><td>Works</td></tr>
+          <tr><td>Camera</td><td>Works — uses your laptop webcam</td></tr>
+          <tr><td>WiFi / Internet</td><td>Works — host NAT</td></tr>
+          <tr><td>Hotspot / Tethering</td><td>UI only, not functional</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="section-inner">
+    <div class="section-head">
+      <span class="kicker">FAQ</span>
+      <h2 class="section-title">Quick <span class="hl-serif">answers.</span></h2>
+    </div>
+    <div class="faqs">
+      <div class="faq">
+        <button class="faq-q" type="button" aria-expanded="false">Is this a real Android phone or an emulator?<span class="chev">+</span></button>
+        <div class="faq-a"><p>It&rsquo;s a real Android 14 system running in QEMU with the Pixel 6 profile — Play Store, camera and settings all work. It&rsquo;s not a simulator and not a browser-based mock. The ADB interface your agent talks to is the same protocol used for physical Android devices.</p></div>
+      </div>
+      <div class="faq">
+        <button class="faq-q" type="button" aria-expanded="false">Which AI agents can drive it?<span class="chev">+</span></button>
+        <div class="faq-a"><p>Any MCP client — Claude Desktop, Claude Code, Cursor, Codex CLI, Kilo, or GPT-based tooling with MCP support. The server speaks stdio MCP via rmcp, so it&rsquo;s one config entry, not a plugin.</p></div>
+      </div>
+      <div class="faq">
+        <button class="faq-q" type="button" aria-expanded="false">Do I need an Android phone or account?<span class="chev">+</span></button>
+        <div class="faq-a"><p>No physical phone required. Setup downloads everything (SDK, emulator, Android 14 image) on first run. Play Store sign-in is optional — the phone is fully usable for apps, web and automation without it.</p></div>
+      </div>
+      <div class="faq">
+        <button class="faq-q" type="button" aria-expanded="false">Where does my data live?<span class="chev">+</span></button>
+        <div class="faq-a"><p>Everything stays on your laptop — the AVD and all app data live in the phone&rsquo;s own sandboxed storage under your user profile. Nothing is uploaded to a third-party service; your agent talks to adb over local stdio.</p></div>
+      </div>
+      <div class="faq">
+        <button class="faq-q" type="button" aria-expanded="false">Why is it named PhoneBoxAI but binaries say MobileBox?<span class="chev">+</span></button>
+        <div class="faq-a"><p>Repo and product name is PhoneBoxAI; the launcher, installer and MCP server binaries are <code>MobileBox</code>/<code>mobilebox-mcp</code> (the phone + toolbox metaphor). Same project, one codebase — MIT licensed.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">PhoneBoxAI — MIT License · Built by Bilal Khan · <a href="index.html" style="text-decoration:underline;text-underline-offset:3px">Back to portfolio</a></footer>
+
+</div>
+<script>
+(function(){
+  document.querySelectorAll('.faq').forEach(function(item){
+    var btn = item.querySelector('.faq-q');
+    if(!btn) return;
+    btn.addEventListener('click', function(){
+      var open = item.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+})();
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){})}</script>
+
+<div id="rotate-gate" aria-label="Rotate your device to landscape">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>
+    <path d="M4 9a9 9 0 0 1 15-3"/><path d="M19 3v3h-3"/>
+    <path d="M20 15a9 9 0 0 1-15 3"/><path d="M5 21v-3h3"/>
+  </svg>
+  <h2>Rotate your device</h2>
+  <p>Turn your phone sideways to view the full portfolio in landscape.</p>
+</div>
+
+</body>
+</html>
