@@ -4,14 +4,14 @@ Static portfolio site for Bilal Khan. Live: https://portfolio-final-nine-eta.ver
 
 ## Status
 
-**Progress: 83% complete** (5 of 6 tasks done)
+**Progress: 100% complete** (6 of 6 tasks done)
 
 - [x] Intent card marked 100% complete
 - [x] Sideline Clip AI card added (links to APKPure listing)
 - [x] Complete projects ordered before incomplete ones
 - [x] "See More" / "See Less" toggle reveals the remaining cards
 - [x] Content-hash cache manifest and service worker regenerated
-- [ ] Vercel production deploy (blocked: Vercel CLI logged out in this session)
+- [x] Vercel production deploy live and verified
 
 ## Files
 
