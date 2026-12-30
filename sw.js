@@ -1,6 +1,6 @@
 /* Per-file content-hash cache: fast offline/slow-network, only changed files re-fetch */
 const MF = {
-  "/": "2a398f32eab5bda9",
+  "/": "3ddbf79380ed35a7",
   "/agent-context-md.html": "2f59a22313827c3f",
   "/agentseeai.html": "02ea11cbedd3fd4a",
   "/assets/bilal-about.webp": "b9442fe1d7a26f2e",
@@ -14,7 +14,7 @@ const MF = {
   "/cctv-detect-ai.html": "53dc0a35be6ef9aa",
   "/chessmind-local.html": "e9a0ae19fc112544",
   "/hyperboard-cloud.html": "7b3d2bef81b4d443",
-  "/index.html": "2a398f32eab5bda9",
+  "/index.html": "3ddbf79380ed35a7",
   "/phoneboxai.html": "48b3cd686d145d6c"
 };
 const CACHE = 'pf-cache-v2';
